@@ -1,0 +1,38 @@
+# Core Dependencies
+langchain>=0.1.0
+langchain-core>=0.1.0
+langchain-community>=0.0.10
+langchain-text-splitters>=0.0.1
+langchain-openai>=0.1.0
+langgraph>=0.0.20
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+sse-starlette>=1.6.5
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-multipart>=0.0.6
+
+# Vector Database
+chromadb>=0.4.0
+faiss-cpu>=1.7.4
+
+# LLM Integrations
+openai>=1.0.0
+langchain-ollama>=0.1.0
+ollama>=0.1.0
+
+# Document Processing
+pypdf>=3.17.0
+python-docx>=1.0.0
+unstructured>=0.10.0
+
+# Utilities
+python-dotenv>=1.0.0
+httpx>=0.25.0
+
+# Development
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+black>=23.0.0
+ruff>=0.1.0
+

@@ -1,0 +1,403 @@
+openapi: 3.0.3
+info:
+  title: Customer Support Agent API
+  description: REST API for customer support agent system with RAG capabilities
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development server
+
+paths:
+  /chat:
+    post:
+      summary: Send a chat message
+      description: Send a message to the agent and receive a response (streaming or non-streaming)
+      operationId: chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Successful response (non-streaming)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '200 (streaming)':
+          description: Streaming response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /chat/stream:
+    post:
+      summary: Send a chat message (streaming)
+      description: Send a message and receive streaming response via Server-Sent Events
+      operationId: chatStream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Streaming response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /sessions:
+    get:
+      summary: List chat sessions
+      description: Get list of all chat sessions (frontend manages, this is for consistency)
+      operationId: listSessions
+      responses:
+        '200':
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatSessionInfo'
+
+  /knowledge-bases:
+    get:
+      summary: List knowledge bases
+      description: Get list of all knowledge bases
+      operationId: listKnowledgeBases
+      responses:
+        '200':
+          description: List of knowledge bases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeBaseListResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Create/import knowledge base
+      description: Upload and import a new knowledge base
+      operationId: createKnowledgeBase
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+                - name
+              properties:
+                file:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Knowledge base created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeBaseInfo'
+        '400':
+          description: Bad request (invalid file format)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /knowledge-bases/{kb_id}:
+    get:
+      summary: Get knowledge base details
+      description: Get detailed information about a specific knowledge base
+      operationId: getKnowledgeBase
+      parameters:
+        - name: kb_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Knowledge base details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeBaseDetail'
+        '404':
+          description: Knowledge base not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Delete knowledge base
+      description: Delete a knowledge base and its associated data
+      operationId: deleteKnowledgeBase
+      parameters:
+        - name: kb_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Knowledge base deleted
+        '404':
+          description: Knowledge base not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /models:
+    get:
+      summary: List available models
+      description: Get list of available AI models
+      operationId: listModels
+      responses:
+        '200':
+          description: List of models
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  models:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ModelInfo'
+
+  /health:
+    get:
+      summary: Health check
+      description: Check API health status
+      operationId: healthCheck
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+
+components:
+  schemas:
+    ChatRequest:
+      type: object
+      required:
+        - message
+        - streaming
+      properties:
+        message:
+          type: string
+          maxLength: 10000
+          description: User message content
+        session_id:
+          type: string
+          format: uuid
+          description: Session ID (optional, for new sessions)
+        streaming:
+          type: boolean
+          description: Whether to use streaming response
+        model:
+          type: string
+          enum: [deepseek, qwen, ollama]
+          description: Override user's model selection
+
+    ChatResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/VectorSearchResult'
+        timestamp:
+          type: string
+          format: date-time
+
+    ChatStreamChunk:
+      type: object
+      properties:
+        chunk:
+          type: string
+        done:
+          type: boolean
+        message_id:
+          type: string
+          format: uuid
+        session_id:
+          type: string
+          format: uuid
+
+    ChatSessionInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    KnowledgeBaseListResponse:
+      type: object
+      properties:
+        knowledge_bases:
+          type: array
+          items:
+            $ref: '#/components/schemas/KnowledgeBaseInfo'
+        total:
+          type: integer
+
+    KnowledgeBaseInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, ready, error]
+        created_at:
+          type: string
+          format: date-time
+        file_type:
+          type: string
+          enum: [pdf, txt, docx]
+
+    KnowledgeBaseDetail:
+      allOf:
+        - $ref: '#/components/schemas/KnowledgeBaseInfo'
+        - type: object
+          properties:
+            description:
+              type: string
+            metadata:
+              type: object
+            updated_at:
+              type: string
+              format: date-time
+
+    VectorSearchResult:
+      type: object
+      properties:
+        content:
+          type: string
+        score:
+          type: number
+          format: float
+        metadata:
+          type: object
+        knowledge_base_id:
+          type: string
+          format: uuid
+
+    ModelInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          enum: [deepseek, qwen, ollama]
+        name:
+          type: string
+        description:
+          type: string
+        available:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+        - retryable
+      properties:
+        error:
+          type: string
+          description: Error type/code
+        message:
+          type: string
+          description: User-friendly error message
+        details:
+          type: object
+          description: Additional error details (development mode)
+        retryable:
+          type: boolean
+          description: Whether the error is retryable
+

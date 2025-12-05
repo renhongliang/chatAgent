@@ -1,0 +1,32 @@
+﻿# agent Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2025-11-15
+
+## Active Technologies
+- Python 3.11+ (MANDATORY per Constitution Principle VI) + langchain, langgraph (MANDATORY base AI frameworks per Constitution Principle VI), FastAPI (REST API), ChromaDB/FAISS (向量数据库), pydantic (数据验证), uvicorn (ASGI 服务器) (001-customer-support-agent)
+- ChromaDB/FAISS (向量知识库存储), 本地文件系统 (知识库文件存储), 浏览器 localStorage (前端会话和设置) (001-customer-support-agent)
+
+- Python 3.11+ (001-research-agent)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+cd src; pytest; ruff check .
+
+## Code Style
+
+Python 3.11+: Follow standard conventions
+
+## Recent Changes
+- 001-customer-support-agent: Added Python 3.11+ (MANDATORY per Constitution Principle VI) + langchain, langgraph (MANDATORY base AI frameworks per Constitution Principle VI), FastAPI (REST API), ChromaDB/FAISS (向量数据库), pydantic (数据验证), uvicorn (ASGI 服务器)
+
+- 001-research-agent: Added Python 3.11+
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->
