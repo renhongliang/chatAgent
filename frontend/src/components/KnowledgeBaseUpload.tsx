@@ -71,8 +71,8 @@ export const KnowledgeBaseUpload: React.FC<KnowledgeBaseUploadProps> = ({
 
     // Validate file type
     const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!ext || !['pdf', 'txt', 'docx'].includes(ext)) {
-      setError('不支持的文件类型。支持的类型: PDF, TXT, DOCX');
+    if (!ext || !['pdf', 'txt', 'docx', 'md'].includes(ext)) {
+      setError('不支持的文件类型。支持的类型: PDF, TXT, DOCX, MD');
       e.target.value = '';
       return;
     }
@@ -159,7 +159,7 @@ export const KnowledgeBaseUpload: React.FC<KnowledgeBaseUploadProps> = ({
         <input
           type="file"
           id="kb-file-input"
-          accept=".pdf,.txt,.docx"
+          accept=".pdf,.txt,.docx,.md"
           onChange={handleFileSelect}
           disabled={uploading || !selectedKbId}
           style={{ display: 'none' }}
@@ -168,7 +168,7 @@ export const KnowledgeBaseUpload: React.FC<KnowledgeBaseUploadProps> = ({
           htmlFor="kb-file-input" 
           className={`kb-upload-label ${!selectedKbId ? 'disabled' : ''}`}
         >
-          {uploading ? '上传中...' : selectedKbId ? '选择文件 (PDF, TXT, DOCX)' : '请先选择知识库'}
+          {uploading ? '上传中...' : selectedKbId ? '选择文件 (PDF, TXT, DOCX, MD)' : '请先选择知识库'}
         </label>
         {error && <div className="kb-upload-error">{error}</div>}
         {success && (
@@ -177,7 +177,7 @@ export const KnowledgeBaseUpload: React.FC<KnowledgeBaseUploadProps> = ({
       </div>
       
       <div className="kb-upload-hint">
-        <p>支持的文件格式：PDF, TXT, DOCX</p>
+        <p>支持的文件格式：PDF, TXT, DOCX, MD</p>
         <p>最大文件大小：50MB</p>
         <p>提示：选择一个知识库后，可以将多个文档添加到同一个知识库中</p>
       </div>

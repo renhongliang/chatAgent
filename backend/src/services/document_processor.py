@@ -39,7 +39,7 @@ class DocumentProcessor:
         Args:
             file_path: Path to the file
             knowledge_base_id: Knowledge base ID
-            file_type: File type (pdf, txt, docx)
+            file_type: File type (pdf, txt, docx, md)
 
         Returns:
             dict with processing results (document_count, chunk_count, etc.)
@@ -52,6 +52,8 @@ class DocumentProcessor:
                 documents = self._load_txt(file_path)
             elif file_type == "docx":
                 documents = self._load_docx(file_path)
+            elif file_type == "md":
+                documents = self._load_md(file_path)
             else:
                 raise KnowledgeBaseError(f"Unsupported file type: {file_type}")
 
@@ -198,6 +200,19 @@ class DocumentProcessor:
         except Exception as e:
             logger.error(f"Error loading DOCX {file_path}: {e}")
             raise KnowledgeBaseError(f"Failed to load DOCX: {str(e)}")
+
+    def _load_md(self, file_path: Path) -> List:
+        """Load Markdown file"""
+        try:
+            loader = TextLoader(str(file_path), encoding="utf-8")
+            documents = loader.load()
+            # Update metadata to indicate markdown file type
+            for doc in documents:
+                doc.metadata["file_type"] = "md"
+            return documents
+        except Exception as e:
+            logger.error(f"Error loading MD {file_path}: {e}")
+            raise KnowledgeBaseError(f"Failed to load MD: {str(e)}")
 
 
 # Global document processor instance

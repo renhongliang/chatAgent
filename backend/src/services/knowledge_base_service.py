@@ -238,6 +238,8 @@ class KnowledgeBaseService:
                     metadata["file_type"] = "txt"
                 elif ext in [".docx", ".doc"]:
                     metadata["file_type"] = "docx"
+                elif ext == ".md":
+                    metadata["file_type"] = "md"
 
             # Note: ChromaDB doesn't support updating metadata directly
             # We'll need to recreate the collection or use a workaround

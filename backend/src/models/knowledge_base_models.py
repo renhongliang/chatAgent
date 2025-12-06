@@ -15,7 +15,7 @@ class KnowledgeBase(BaseModel):
     description: Optional[str] = None
     status: str = Field(..., pattern="^(pending|processing|ready|error)$")
     file_path: Optional[str] = None
-    file_type: Optional[str] = Field(None, pattern="^(pdf|txt|docx)$")
+    file_type: Optional[str] = Field(None, pattern="^(pdf|txt|docx|md)$")
     vector_store_id: str
     created_at: datetime
     updated_at: datetime
